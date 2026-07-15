@@ -1,0 +1,68 @@
+"use client";
+
+import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Hero } from "@/components/hero";
+import { TripPlanner } from "@/components/trip-planner";
+import { SuccessAnimation } from "@/components/success-animation";
+import { EMPTY_SELECTION, type TripSelection } from "@/lib/trip";
+
+type Phase = "locked" | "planning" | "success";
+
+export default function Home() {
+  const [phase, setPhase] = useState<Phase>("locked");
+  const [voucherCode, setVoucherCode] = useState("");
+  const [selection, setSelection] = useState<TripSelection>(EMPTY_SELECTION);
+
+  const handleUnlock = (code: string) => {
+    setVoucherCode(code);
+    setPhase("planning");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const handleComplete = (finalSelection: TripSelection) => {
+    setSelection(finalSelection);
+    setPhase("success");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  return (
+    <main>
+      <AnimatePresence mode="wait">
+        {phase === "locked" && (
+          <motion.div
+            key="locked"
+            exit={{ opacity: 0, scale: 1.02 }}
+            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <Hero onUnlock={handleUnlock} />
+          </motion.div>
+        )}
+
+        {phase === "planning" && (
+          <motion.div
+            key="planning"
+            initial={{ opacity: 0, y: 60 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <TripPlanner voucherCode={voucherCode} onComplete={handleComplete} />
+          </motion.div>
+        )}
+
+        {phase === "success" && (
+          <motion.div
+            key="success"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.8 }}
+            className="bg-gradient-to-b from-cream via-blush/40 to-cream"
+          >
+            <SuccessAnimation selection={selection} />
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </main>
+  );
+}

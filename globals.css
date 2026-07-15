@@ -1,0 +1,96 @@
+"use client";
+
+import Image from "next/image";
+import { motion } from "framer-motion";
+import { Heart } from "lucide-react";
+import { DESTINATIONS, type Destination } from "@/lib/trip";
+import { cn } from "@/lib/utils";
+
+interface DestinationCardsProps {
+  selected: Destination | null;
+  onSelect: (destination: Destination) => void;
+}
+
+export function DestinationCards({ selected, onSelect }: DestinationCardsProps) {
+  return (
+    <div
+      role="radiogroup"
+      aria-label="Kies onze bestemming"
+      className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
+    >
+      {DESTINATIONS.map((destination, index) => {
+        const isSelected = selected?.id === destination.id;
+
+        return (
+          <motion.button
+            key={destination.id}
+            type="button"
+            role="radio"
+            aria-checked={isSelected}
+            onClick={() => onSelect(destination)}
+            initial={{ opacity: 0, y: 32 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{
+              duration: 0.7,
+              delay: index * 0.12,
+              ease: [0.22, 1, 0.36, 1],
+            }}
+            whileHover={{ y: -8 }}
+            whileTap={{ scale: 0.98 }}
+            className={cn(
+              "group relative overflow-hidden rounded-3xl bg-white text-left shadow-soft transition-shadow duration-500",
+              isSelected
+                ? "shadow-glow ring-2 ring-gold"
+                : "hover:shadow-lifted"
+            )}
+          >
+            <div className="relative aspect-[4/5] overflow-hidden bg-gradient-to-br from-rose via-blush to-mauve">
+              <Image
+                src={destination.image}
+                alt={`Sfeerbeeld van ${destination.name}`}
+                fill
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/10 to-transparent" />
+
+              {/* Gouden glow bij selectie */}
+              <motion.div
+                initial={false}
+                animate={{ opacity: isSelected ? 1 : 0 }}
+                transition={{ duration: 0.4 }}
+                className="absolute inset-0 bg-gradient-to-t from-gold/35 via-transparent to-transparent"
+                aria-hidden
+              />
+
+              <motion.div
+                initial={false}
+                animate={{
+                  scale: isSelected ? 1 : 0,
+                  opacity: isSelected ? 1 : 0,
+                }}
+                transition={{ type: "spring", stiffness: 400, damping: 20 }}
+                className="absolute right-4 top-4 flex size-10 items-center justify-center rounded-full bg-gold text-white shadow-glow"
+                aria-hidden
+              >
+                <Heart className="size-5 fill-current" />
+              </motion.div>
+
+              <div className="absolute inset-x-0 bottom-0 p-6">
+                <p className="text-3xl" aria-hidden>
+                  {destination.flag}
+                </p>
+                <h3 className="mt-1 font-serif text-2xl text-white">
+                  {destination.name}
+                </h3>
+                <p className="mt-1 text-sm leading-relaxed text-white/85">
+                  &ldquo;{destination.tagline}&rdquo;
+                </p>
+              </div>
+            </div>
+          </motion.button>
+        );
+      })}
+    </div>
+  );
+}

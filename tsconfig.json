@@ -1,0 +1,53 @@
+import { getSupabaseClient } from "./supabase";
+import { tripRequestSchema, type TripRequest } from "./schema";
+
+export interface SaveResult {
+  success: boolean;
+  error?: string;
+}
+
+/**
+ * Valideert en bewaart een reisaanvraag in de Supabase-tabel
+ * `trip_requests`. Retourneert een resultaatobject zodat de UI een
+ * elegante foutmelding kan tonen in plaats van te crashen.
+ */
+export async function saveTripRequest(input: TripRequest): Promise<SaveResult> {
+  const parsed = tripRequestSchema.safeParse(input);
+
+  if (!parsed.success) {
+    const firstIssue = parsed.error.issues[0];
+    return {
+      success: false,
+      error: firstIssue?.message ?? "De ingevulde gegevens zijn niet geldig.",
+    };
+  }
+
+  try {
+    const supabase = getSupabaseClient();
+    const { error } = await supabase.from("trip_requests").insert({
+      voucher_code: parsed.data.voucher_code,
+      destination: parsed.data.destination,
+      duration: parsed.data.duration,
+      arrival_date: parsed.data.arrival_date,
+      departure_date: parsed.data.departure_date,
+      extras: parsed.data.extras,
+      notes: parsed.data.notes,
+    });
+
+    if (error) {
+      return {
+        success: false,
+        error:
+          "Het opslaan is helaas niet gelukt. Controleer de verbinding en probeer het opnieuw.",
+      };
+    }
+
+    return { success: true };
+  } catch {
+    return {
+      success: false,
+      error:
+        "Er kon geen verbinding worden gemaakt. Probeer het over een moment opnieuw.",
+    };
+  }
+}
